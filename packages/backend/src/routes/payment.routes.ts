@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import { createTopup, uploadReceipt, getMyPayments, getAllPayments, approvePayment, rejectPayment, toyyibpayCreate, toyyibpayCallback, billplzCreate, billplzCallback, stripeCreate, stripeWebhook } from '../controllers/payment.controller';
+import { authenticate, requireAdmin } from '../middleware/auth';
+import { upload } from '../middleware/upload';
+const router = Router();
+router.post('/topup', authenticate, createTopup);
+router.post('/upload-receipt', authenticate, upload.single('receipt'), uploadReceipt);
+router.get('/', authenticate, getMyPayments);
+router.get('/all', authenticate, requireAdmin, getAllPayments);
+router.put('/:id/approve', authenticate, requireAdmin, approvePayment);
+router.put('/:id/reject', authenticate, requireAdmin, rejectPayment);
+router.post('/toyyibpay/create', authenticate, toyyibpayCreate);
+router.post('/toyyibpay/callback', toyyibpayCallback);
+router.post('/billplz/create', authenticate, billplzCreate);
+router.post('/billplz/callback', billplzCallback);
+router.post('/stripe/create', authenticate, stripeCreate);
+router.post('/stripe/webhook', stripeWebhook);
+export default router;

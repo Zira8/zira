@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { getCommissions, getSummary, getSimulation, getLedger, calculateForUser } from '../controllers/commission.controller';
+import { authenticate, requireAdmin } from '../middleware/auth';
+const router = Router();
+router.get('/', authenticate, getCommissions);
+router.get('/summary', authenticate, getSummary);
+router.get('/simulation', authenticate, getSimulation);
+router.get('/ledger', authenticate, getLedger);
+router.post('/calculate/:userId', authenticate, requireAdmin, calculateForUser);
+export default router;

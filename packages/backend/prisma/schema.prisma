@@ -1,0 +1,326 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  BANNED
+  PENDING
+}
+
+enum WalletStatus {
+  PENDING
+  APPROVED
+  PAID
+  WITHDRAWN
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum CommissionType {
+  DIRECT
+  TIER1
+  TIER2
+  MATRIX
+  BONUS
+}
+
+enum RankName {
+  MEMBER
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+  DIAMOND
+  CROWN
+}
+
+enum PaymentGateway {
+  TOYYIBPAY
+  BILLPLZ
+  STRIPE
+  FPX
+  MANUAL
+}
+
+model User {
+  id            String    @id @default(cuid())
+  memberId      String    @unique
+  username      String    @unique
+  email         String    @unique
+  phone         String    @unique
+  password      String
+  fullName      String
+  profilePicture String?
+  bio           String?
+  whatsapp      String?
+  referralCode  String    @unique
+  sponsorId     String?
+  sponsor       User?     @relation("SponsorRelation", fields: [sponsorId], references: [id])
+  sponsored     User[]    @relation("SponsorRelation")
+  role          UserRole  @default(USER)
+  status        UserStatus @default(PENDING)
+  rank          RankName  @default(MEMBER)
+  isEmailVerified Boolean @default(false)
+  isPhoneVerified Boolean @default(false)
+  emailVerificationToken String?
+  phoneOtp      String?
+  lastLoginAt   DateTime?
+  lastLoginIp   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  matrixPositions MatrixPosition[]
+  wallet          Wallet?
+  commissions     Commission[]
+  withdrawals     Withdrawal[]
+  topups          Topup[]
+  payments        Payment[]
+  activityLogs    ActivityLog[]
+  qrProfile       QRProfile?
+  bankDetails     BankDetail?
+  ewalletDetails  EWalletDetail[]
+  referralsMade   Referral[] @relation("Referrer")
+  referralsReceived Referral[] @relation("Referred")
+
+  @@index([sponsorId])
+  @@index([referralCode])
+  @@index([status])
+  @@index([rank])
+}
+
+model MatrixPosition {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level       Int
+  position    Int
+  parentId    String?
+  parent      MatrixPosition? @relation("MatrixHierarchy", fields: [parentId], references: [id])
+  children    MatrixPosition[] @relation("MatrixHierarchy")
+  isFilled    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, level])
+  @@index([parentId])
+  @@index([level])
+  @@index([userId])
+}
+
+model Wallet {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pendingBalance  Decimal  @default(0) @db.Decimal(18, 2)
+  approvedBalance Decimal  @default(0) @db.Decimal(18, 2)
+  totalEarned     Decimal  @default(0) @db.Decimal(18, 2)
+  totalWithdrawn  Decimal  @default(0) @db.Decimal(18, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Commission {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        CommissionType
+  amount      Decimal      @db.Decimal(18, 2)
+  percentage  Decimal?     @db.Decimal(5, 2)
+  sourceUserId String?
+  sourceTopupId String?
+  description String?
+  status      WalletStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+}
+
+model Withdrawal {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Decimal         @db.Decimal(18, 2)
+  bankName    String?
+  accountNumber String?
+  accountHolder String?
+  ewalletType String?
+  ewalletAccount String?
+  status      WithdrawalStatus @default(PENDING)
+  processedBy String?
+  processedAt DateTime?
+  rejectionReason String?
+  createdAt   DateTime        @default(now())
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Topup {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Decimal       @db.Decimal(18, 2)
+  gateway     PaymentGateway
+  status      PaymentStatus @default(PENDING)
+  transactionId String?
+  receiptUrl  String?
+  gatewayResponse Json?
+  approvedBy  String?
+  approvedAt  DateTime?
+  rejectionReason String?
+  createdAt   DateTime      @default(now())
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Decimal       @db.Decimal(18, 2)
+  gateway     PaymentGateway
+  status      PaymentStatus @default(PENDING)
+  transactionId String?
+  description String?
+  gatewayResponse Json?
+  createdAt   DateTime      @default(now())
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Referral {
+  id          String   @id @default(cuid())
+  referrerId  String
+  referrer    User     @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredId  String   @unique
+  referred    User     @relation("Referred", fields: [referredId], references: [id], onDelete: Cascade)
+  level       Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@index([referrerId])
+  @@index([referredId])
+}
+
+model QRProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  qrImageUrl  String?
+  qrTargetUrl String?
+  facebook    String?
+  instagram   String?
+  twitter     String?
+  tiktok      String?
+  telegram    String?
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BankDetail {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankName    String
+  accountNumber String
+  accountHolder String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model EWalletDetail {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletType  String
+  accountNumber String
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, walletType])
+}
+
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  isActive    Boolean  @default(true)
+  priority    Int      @default(0)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String
+  entityType  String?
+  entityId    String?
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+}
+
+model Rank {
+  id          String   @id @default(cuid())
+  name        RankName @unique
+  minDirect   Int      @default(0)
+  minTeamSize Int      @default(0)
+  minEarnings Decimal  @default(0) @db.Decimal(18, 2)
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CommissionConfig {
+  id          String   @id @default(cuid())
+  directPercent   Decimal @default(13.00) @db.Decimal(5, 2)
+  tier1Percent    Decimal @default(3.00) @db.Decimal(5, 2)
+  tier2Percent    Decimal @default(8.00) @db.Decimal(5, 2)
+  membershipPrice Decimal @default(50.00) @db.Decimal(18, 2)
+  minWithdrawal   Decimal @default(50.00) @db.Decimal(18, 2)
+  updatedAt       DateTime @updatedAt
+}
+
+model PosterTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  templateUrl String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}

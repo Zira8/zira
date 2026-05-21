@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { getMe, updateMe, updateBank, addEwallet, removeEwallet, getLeaderboard, searchUsers } from '../controllers/user.controller';
+import { authenticate } from '../middleware/auth';
+import { requireAdmin } from '../middleware/auth';
+const router = Router();
+router.get('/me', authenticate, getMe);
+router.put('/me', authenticate, updateMe);
+router.put('/me/bank', authenticate, updateBank);
+router.post('/me/ewallet', authenticate, addEwallet);
+router.delete('/me/ewallet/:id', authenticate, removeEwallet);
+router.get('/leaderboard', getLeaderboard);
+router.get('/search', authenticate, requireAdmin, searchUsers);
+export default router;

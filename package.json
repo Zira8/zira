@@ -1,0 +1,21 @@
+{
+  "name": "zira",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zira - Premium MLM Membership Platform with 8x8 Matrix Compensation",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:backend": "cd packages/backend && npm run dev",
+    "dev:frontend": "cd packages/frontend && npm run dev",
+    "build:backend": "cd packages/backend && npm run build",
+    "build:frontend": "cd packages/frontend && npm run build",
+    "start:backend": "cd packages/backend && npm start",
+    "start:frontend": "cd packages/frontend && npm start",
+    "prisma:generate": "cd packages/backend && npx prisma generate",
+    "prisma:migrate": "cd packages/backend && npx prisma migrate dev",
+    "prisma:seed": "cd packages/backend && npx ts-node prisma/seed.ts",
+    "prisma:studio": "cd packages/backend && npx prisma studio"
+  }
+}

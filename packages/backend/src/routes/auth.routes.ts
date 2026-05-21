@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import { register, login, refresh, forgotPassword, resetPassword, verifyEmail, verifyPhone, logout, getMe, updateProfile } from '../controllers/auth.controller';
+import { authenticate } from '../middleware/auth';
+import { authRateLimiter } from '../middleware/rateLimiter';
+const router = Router();
+router.post('/register', authRateLimiter, register);
+router.post('/login', authRateLimiter, login);
+router.post('/refresh', refresh);
+router.post('/forgot-password', authRateLimiter, forgotPassword);
+router.post('/reset-password', authRateLimiter, resetPassword);
+router.post('/verify-email', verifyEmail);
+router.post('/verify-phone', verifyPhone);
+router.post('/logout', authenticate, logout);
+router.get('/me', authenticate, getMe);
+router.put('/profile', authenticate, updateProfile);
+export default router;

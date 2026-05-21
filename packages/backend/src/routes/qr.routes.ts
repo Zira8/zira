@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { getMyQR, updateQR, uploadQRImage, getPublicProfile } from '../controllers/qr.controller';
+import { authenticate } from '../middleware/auth';
+import { upload } from '../middleware/upload';
+const router = Router();
+router.get('/', authenticate, getMyQR);
+router.put('/', authenticate, updateQR);
+router.post('/qr-image', authenticate, upload.single('qrImage'), uploadQRImage);
+router.get('/public/:username', getPublicProfile);
+export default router;

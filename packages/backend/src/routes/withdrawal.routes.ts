@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { createWithdrawal, getMyWithdrawals, getAllWithdrawals, approveWithdrawal, rejectWithdrawal, markPaid } from '../controllers/withdrawal.controller';
+import { authenticate, requireAdmin } from '../middleware/auth';
+const router = Router();
+router.post('/', authenticate, createWithdrawal);
+router.get('/', authenticate, getMyWithdrawals);
+router.get('/all', authenticate, requireAdmin, getAllWithdrawals);
+router.put('/:id/approve', authenticate, requireAdmin, approveWithdrawal);
+router.put('/:id/reject', authenticate, requireAdmin, rejectWithdrawal);
+router.put('/:id/pay', authenticate, requireAdmin, markPaid);
+export default router;

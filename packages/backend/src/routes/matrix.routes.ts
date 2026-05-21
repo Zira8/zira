@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { getMyMatrix, getTree, getDownline, getStats, getLineage } from '../controllers/matrix.controller';
+import { authenticate } from '../middleware/auth';
+const router = Router();
+router.get('/me', authenticate, getMyMatrix);
+router.get('/tree/:userId', authenticate, getTree);
+router.get('/downline', authenticate, getDownline);
+router.get('/stats', authenticate, getStats);
+router.get('/lineage/:userId', authenticate, getLineage);
+export default router;
