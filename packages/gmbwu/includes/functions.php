@@ -41,9 +41,16 @@ function uploadFile($field, $subdir = '') {
 function generateQR($member) {
     require_once BASE_PATH . '/vendor/phpqrcode/qrlib.php'; ensureUploadDirs();
     $payload = "GMBWU\nApplication: {$member['application_id']}\nName: {$member['full_name']}\nIC: {$member['ic_no']}\nStatus: {$member['application_status']}";
-    $relative = 'uploads/qr/' . $member['application_id'] . '.png';
-    QRcode::png($payload, BASE_PATH . '/' . $relative, 'M', 5, 2);
-    return $relative;
+    $pngPath = BASE_PATH . '/uploads/qr/' . $member['application_id'] . '.png';
+    $svgPath = BASE_PATH . '/uploads/qr/' . $member['application_id'] . '.svg';
+    QRcode::svg($payload, $svgPath, QR_ECLEVEL_M, 5, 2);
+    if (extension_loaded('gd')) {
+        QRcode::png($payload, $pngPath, QR_ECLEVEL_M, 5, 2);
+    } elseif (function_exists('exec') && exec('which convert 2>/dev/null')) {
+        exec('convert ' . escapeshellarg($svgPath) . ' ' . escapeshellarg($pngPath) . ' 2>/dev/null');
+    }
+    if (file_exists($pngPath)) return 'uploads/qr/' . $member['application_id'] . '.png';
+    return 'uploads/qr/' . $member['application_id'] . '.svg';
 }
 function sendEmail($to, $subject, $body) {
     if (!$to || !filter_var($to, FILTER_VALIDATE_EMAIL)) return false;

@@ -16,6 +16,8 @@ try {
         'signature_file' => uploadFile('signature_file'),
         'supporting_document' => uploadFile('supporting_document'),
     ];
+    if (!$files['ic_document']) throw new RuntimeException('IC copy is required.');
+    if (!$files['signature_file']) throw new RuntimeException('Signature is required.');
     $sql='INSERT INTO union_members (application_id, full_name, ic_no, gender, date_of_join, date_of_birth, race, religion, nationality, home_address, employee_no, department_id, cost_centre, position, email, phone_no, emergency_contact, profile_photo, ic_document, signature_file, supporting_document, declaration_agreed, application_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,"pending")';
     $vals=[$appId, sanitizeInput($_POST['full_name']), $ic, sanitizeInput($_POST['gender']), $_POST['date_of_join'], $_POST['date_of_birth'], sanitizeInput($_POST['race']), sanitizeInput($_POST['religion']), sanitizeInput($_POST['nationality']), sanitizeInput($_POST['home_address']), sanitizeInput($_POST['employee_no']), (int)$_POST['department_id'], sanitizeInput($_POST['cost_centre']??''), sanitizeInput($_POST['position']), sanitizeInput($_POST['email']??''), sanitizeInput($_POST['phone_no']), sanitizeInput($_POST['emergency_contact']), $files['profile_photo'], $files['ic_document'], $files['signature_file'], $files['supporting_document']];
     $pdo->prepare($sql)->execute($vals); $memberId=(int)$pdo->lastInsertId();
