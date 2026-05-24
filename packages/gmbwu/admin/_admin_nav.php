@@ -1,0 +1,2 @@
+<?php require_once __DIR__.'/../includes/auth.php'; ?>
+<div class="bg-gray-950 text-white print:hidden"><div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between gap-3 items-center"><div class="font-bold">GMBWU Admin</div><div class="flex gap-4 text-sm"><a href="<?= e(app_url('admin/dashboard.php')) ?>">Dashboard</a><a href="<?= e(app_url('admin/applications.php')) ?>">Applications</a><a href="<?= e(app_url('api/export-csv.php')) ?>">CSV</a><a href="<?= e(app_url('admin/logout.php')) ?>">Logout</a></div></div></div>
